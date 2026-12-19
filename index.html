@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0618">
+<meta name="description" content="Gameverse - fast, free browser games with a neon twist. Play Neon Runner now.">
+<title>Gameverse — Free Online Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0618'/%3E%3Cpath d='M16 46V18l32 28V18' fill='none' stroke='%2300f0ff' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- =====================================================================
+     ANALYTICS SCRIPT SPOT
+     Paste your Google Analytics (GA4) or other tracking script between
+     the START and END lines below to see how many visitors you get.
+     ===================================================================== -->
+<!-- ANALYTICS SCRIPT START -->
+<!-- ANALYTICS SCRIPT END -->
+
+<style>
+  :root{
+    --bg:#0a0618; --bg2:#120a2a; --panel:#150d30; --line:rgba(255,255,255,.12);
+    --text:#f2eeff; --muted:#a79fc7;
+    --cyan:#00f0ff; --pink:#ff2d95; --gold:#ffd400; --green:#00ffa6;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  body{
+    background:
+      radial-gradient(900px 420px at 80% -10%,rgba(255,45,149,.18),transparent 60%),
+      radial-gradient(800px 420px at 0% 0%,rgba(0,240,255,.14),transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  body.playing{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+
+  /* ---------- header ---------- */
+  header{padding:max(18px,env(safe-area-inset-top)) 0 8px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:baseline;gap:8px;font-weight:900;letter-spacing:3px;font-size:clamp(22px,5vw,30px);
+    color:var(--cyan);text-shadow:0 0 12px var(--cyan),0 0 32px rgba(0,153,255,.6)}
+  .logo span{color:var(--pink);text-shadow:0 0 12px var(--pink),0 0 32px rgba(255,0,112,.6)}
+  .search{flex:1 1 220px;max-width:360px;position:relative}
+  .search input{width:100%;padding:11px 14px 11px 38px;border-radius:50px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:16px}
+  .search input::placeholder{color:var(--muted)}
+  .search input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,240,255,.18)}
+  .search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:18px}
+
+  .hero{padding:26px 0 6px}
+  .hero h1{margin:0 0 8px;font-size:clamp(26px,6.2vw,46px);line-height:1.1;font-weight:900}
+  .hero h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 18px rgba(0,240,255,.7)}
+  .hero p{margin:0;color:var(--muted);font-size:clamp(14px,3.6vw,17px);max-width:60ch}
+
+  /* ---------- filters ---------- */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:8px 16px;border-radius:50px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    font-size:14px;font-weight:600;color:var(--muted);transition:.15s}
+  .chip:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+  .chip[aria-pressed="true"]{color:#07031a;background:linear-gradient(135deg,var(--cyan),#7affff);border-color:transparent;
+    box-shadow:0 0 14px rgba(0,240,255,.45)}
+  .count{flex:none;font-size:13px;color:var(--muted)}
+
+  /* ---------- grid / cards ---------- */
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));padding-bottom:48px}
+  .card{display:flex;flex-direction:column;text-align:left;width:100%;border-radius:var(--radius);overflow:hidden;
+    background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    transition:transform .18s,border-color .18s,box-shadow .18s;position:relative}
+  .card:hover{transform:translateY(-4px);border-color:rgba(0,240,255,.6);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px rgba(0,240,255,.25)}
+  .card.pro:hover{border-color:rgba(255,212,0,.7);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px rgba(255,212,0,.25)}
+  .art{position:relative;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;
+    background:linear-gradient(135deg,hsl(var(--h) 80% 16%),hsl(calc(var(--h) + 60) 90% 32%))}
+  .art::before{content:"";position:absolute;inset:auto 0 0 0;height:55%;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 28px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 22px);
+    -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+  .art .icon{position:relative;font-size:clamp(46px,9vw,64px);filter:drop-shadow(0 0 14px hsl(calc(var(--h) + 30) 100% 70%));line-height:1}
+  .card.pro .art{filter:saturate(.75) brightness(.8)}
+  .card.pro .art::after{content:"🔒";position:absolute;right:10px;bottom:8px;font-size:20px;opacity:.9}
+  .badge{position:absolute;top:10px;left:10px;z-index:1;padding:4px 10px;border-radius:50px;font-size:11px;font-weight:800;letter-spacing:1.5px}
+  .badge.free{background:rgba(0,255,166,.16);color:var(--green);border:1px solid rgba(0,255,166,.6)}
+  .badge.pro{background:rgba(255,212,0,.16);color:var(--gold);border:1px solid rgba(255,212,0,.65)}
+  .body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+  .tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--pink)}
+  .card h3{margin:0;font-size:19px;font-weight:800}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;flex:1}
+  .cta{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:50px;
+    font-weight:800;font-size:14px;letter-spacing:.5px;color:#07031a;background:linear-gradient(135deg,var(--cyan),var(--pink))}
+  .card.pro .cta{background:transparent;color:var(--gold);border:1px solid rgba(255,212,0,.6)}
+
+  .skeleton{height:330px;border-radius:var(--radius);border:1px solid var(--line);
+    background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);
+    background-size:200% 100%;animation:shine 1.2s linear infinite}
+  @keyframes shine{to{background-position:-200% 0}}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 12px}
+
+  footer{border-top:1px solid var(--line);padding:20px 0 max(24px,env(safe-area-inset-bottom));color:var(--muted);font-size:13px;text-align:center}
+
+  .footer-links{margin-top:8px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+  .footer-links button{color:var(--cyan);text-decoration:underline;font-size:13px;padding:4px 2px}
+  .modal-card.info-card{border-color:rgba(0,240,255,.45);text-align:left;max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(0,240,255,.15)}
+  .modal-card.info-card h2{color:var(--cyan);text-shadow:0 0 12px rgba(0,240,255,.4);margin:0 0 10px;font-size:clamp(20px,5.5vw,24px);text-align:left}
+  .info-body{overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:14px;padding-right:6px;min-height:0}
+  .modal-card .info-body p{color:var(--muted);line-height:1.65;font-size:14px;margin:0 0 12px;text-align:left}
+  .info-body h3{margin:16px 0 4px;font-size:15px;color:var(--text);text-align:left}
+  .info-body a{color:var(--cyan);text-decoration:underline}
+  .info-actions{text-align:center}
+  button.card{padding:0;justify-content:flex-start;font:inherit;color:inherit}
+  .cta{text-align:center}
+
+  /* ---------- player ---------- */
+  .player{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#05030f}
+  .pbar{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));
+    padding-top:max(8px,env(safe-area-inset-top));background:var(--bg2);border-bottom:1px solid var(--line)}
+  .ptitle{margin:0;flex:1;min-width:0;font-size:clamp(14px,3.8vw,17px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn{padding:9px 16px;border-radius:50px;font-weight:700;font-size:14px;transition:.15s}
+  .btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.07)}
+  .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{color:#07031a;background:linear-gradient(135deg,var(--cyan),var(--pink));box-shadow:0 0 20px rgba(0,240,255,.4)}
+  .btn.primary:hover{transform:scale(1.04)}
+  .pactions{display:flex;gap:6px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+    border:1px solid var(--line);background:rgba(255,255,255,.07)}
+  .icon-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .pstage{position:relative;flex:1;min-height:0;background:#05030f}
+  .pstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05030f}
+  .pload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600;letter-spacing:1px}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(5,2,16,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .modal-card{position:relative;width:min(440px,100%);text-align:center;padding:28px 24px 24px;border-radius:20px;
+    background:linear-gradient(180deg,#1b1040,#0f0826);border:1px solid rgba(255,212,0,.5);
+    box-shadow:0 0 0 1px rgba(255,212,0,.1),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(255,212,0,.18);
+    animation:pop .18s ease-out}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .lock{font-size:42px;filter:drop-shadow(0 0 14px rgba(255,212,0,.7))}
+  .modal-card h2{margin:6px 0 4px;font-size:clamp(22px,6vw,28px);color:var(--gold);text-shadow:0 0 14px rgba(255,212,0,.5)}
+  .modal-game{margin:0 0 10px;font-weight:700;color:var(--cyan)}
+  .modal-card p{margin:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px}
+  .soon{display:inline-block;margin-bottom:14px;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:800;letter-spacing:1.5px;
+    color:var(--gold);border:1px solid rgba(255,212,0,.6);background:rgba(255,212,0,.1)}
+
+  @media (max-width:520px){
+    .grid{grid-template-columns:1fr 1fr;gap:12px}
+    .card h3{font-size:16px}
+    .card p{font-size:13px}
+    .body{padding:12px}
+    .badge{font-size:10px;padding:3px 8px}
+    .cta{font-size:13px;padding:10px 8px}
+  }
+  @media (max-width:360px){.grid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     1) SITE SETTINGS  (easy edits)
+        name  = site name used in the policies and the browser tab title
+        email = your contact email (shown in Contact + Privacy Policy)
+        To rename the site visually, also change "Gameverse" in: <title>, the
+        <meta description>, the logo (GAME<span>VERSE</span>) and the footer.
+     ===================================================================== -->
+<script>
+window.SITE = {
+  name: "Gameverse",
+  email: "gawalisachin122@gmail.com"
+};
+</script>
+
+<!-- =====================================================================
+     2) GAME LIST  (add a new game = add one block here)
+       id           unique, letters/numbers/-/_ only
+       title        display name
+       path         where the game lives, e.g. "./games/my-game/index.html"
+       description  one or two short sentences
+       tag          category label (filter chips are created automatically)
+       access       "free" or "pro"
+       icon         (optional) emoji on the card
+       hue          (optional) 0-360 card colour
+       inline       (optional, advanced) id of an embedded game copy
+     Put a comma between two games, but NOT after the last one.
+     ===================================================================== -->
+<script type="application/json" id="games-data">
+[
+  {
+    "id": "neon-runner",
+    "title": "Neon Runner",
+    "path": "./games/neon-runner/index.html",
+    "inline": "inline-neon-runner",
+    "description": "Sprint through a neon city. Jump, double jump, duck under drones and grab shields to survive.",
+    "tag": "Arcade",
+    "access": "free",
+    "icon": "🏃",
+    "hue": 300
+  },
+  {
+    "id": "cyber-drift",
+    "title": "Cyber Drift",
+    "path": "./games/cyber-drift/index.html",
+    "description": "Slide through glowing night tracks and beat rival racers in high-speed drift battles.",
+    "tag": "Racing",
+    "access": "pro",
+    "icon": "🏎️",
+    "hue": 40
+  },
+  {
+    "id": "pixel-siege",
+    "title": "Pixel Siege",
+    "path": "./games/pixel-siege/index.html",
+    "description": "Build neon towers, upgrade your defenses and hold the line against endless waves.",
+    "tag": "Strategy",
+    "access": "pro",
+    "icon": "🏰",
+    "hue": 150
+  }
+]
+</script>
+
+
+
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#/" aria-label="Gameverse home">GAME<span>VERSE</span></a>
+    <label class="search">
+      <input id="search" type="search" placeholder="Search games…" aria-label="Search games" autocomplete="off">
+    </label>
+  </div>
+  <div class="wrap hero">
+    <h1>Play fast. Play <em>neon</em>.</h1>
+    <p>Free browser games that load in seconds on any device. No downloads, no sign-up.</p>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="bar">
+    <div id="chips" class="chips" role="group" aria-label="Filter by category"></div>
+    <div id="count" class="count" aria-live="polite"></div>
+  </div>
+  <div id="grid" class="grid" aria-busy="true">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="year"></span> Gameverse · More games coming soon</div>
+    <div class="footer-links">
+      <button type="button" data-doc="privacy">Privacy Policy</button>
+      <button type="button" data-doc="terms">Terms</button>
+      <button type="button" data-doc="contact">Contact</button>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ Player view ============ -->
+<section id="player" class="player" hidden aria-label="Game player">
+  <div class="pbar">
+    <button id="pBack" class="btn ghost" type="button">← Games</button>
+    <h2 id="pTitle" class="ptitle"></h2>
+    <div class="pactions">
+      <button id="pReload" class="icon-btn" type="button" title="Restart game" aria-label="Restart game">⟳</button>
+      <button id="pFull" class="icon-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen" hidden>⛶</button>
+      <a id="pOpen" class="icon-btn" target="_blank" rel="noopener" title="Open in new tab" aria-label="Open in new tab">↗</a>
+    </div>
+  </div>
+  <div class="pstage">
+    <div id="pLoad" class="pload">LOADING…</div>
+    <iframe id="pFrame" title="Game"
+      allow="fullscreen; autoplay; gamepad"
+      sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-popups"></iframe>
+  </div>
+</section>
+
+<!-- ============ Pro modal ============ -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+    <div class="lock" aria-hidden="true">🔒</div>
+    <h2 id="modalTitle">Subscription Required</h2>
+    <p id="modalGame" class="modal-game"></p>
+    <span class="soon">PRO ACCESS COMING SOON</span>
+    <p id="modalDesc">This is a Pro game. Pro subscriptions aren’t open yet, but they’re on the way. Check back soon, and in the meantime enjoy our free games.</p>
+    <button id="modalClose" class="btn primary" type="button">Back to games</button>
+  </div>
+</div>
+
+<div id="infoModal" class="modal" hidden>
+  <div class="modal-backdrop" data-info-close></div>
+  <div class="modal-card info-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <h2 id="infoTitle">Policy</h2>
+    <div id="infoBody" class="info-body"></div>
+    <div class="info-actions">
+      <button id="infoClose" class="btn primary" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<noscript><div class="wrap" style="padding:24px;color:#a79fc7">Please enable JavaScript to play games.</div></noscript>
+
+<!-- Neon Runner embedded so this one file works anywhere (phone file manager, email, etc.) -->
+<script type="text/plain" id="inline-neon-runner">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Neon Runner - a fast neon endless runner. Jump, duck, collect coins and grab shields.">
+<title>Neon Runner</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0618;overflow:hidden;touch-action:none;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+  canvas{display:block;position:fixed;left:0;top:0;outline:none}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(8,4,24,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    text-align:center;padding:16px;box-sizing:border-box;z-index:5}
+  .hidden{display:none!important}
+  h1{margin:0 0 6px;font-size:clamp(34px,9vw,72px);letter-spacing:4px;font-weight:900;color:#00f0ff;
+    text-shadow:0 0 14px #00f0ff,0 0 38px #0099ff}
+  h1 span{color:#ff2d95;text-shadow:0 0 14px #ff2d95,0 0 38px #ff0070}
+  h2{margin:0 0 10px;font-size:clamp(30px,8vw,56px);color:#ff2d95;text-shadow:0 0 16px #ff2d95;letter-spacing:3px}
+  .sub{margin:4px 0 18px;opacity:.85;font-size:clamp(14px,3.6vw,18px)}
+  button{font:inherit;cursor:pointer;border:0;color:#fff}
+  .big{padding:14px 38px;font-size:clamp(18px,5vw,24px);font-weight:800;letter-spacing:2px;border-radius:50px;
+    background:linear-gradient(135deg,#00e5ff,#ff2d95);box-shadow:0 0 24px rgba(0,229,255,.55);
+    transition:transform .12s}
+  .big:hover{transform:scale(1.06)} .big:active{transform:scale(.96)}
+  .help{margin-top:20px;font-size:clamp(11px,3vw,14px);line-height:1.75;opacity:.82;max-width:560px}
+  .help b{color:#9ff}
+  .best{margin-top:14px;font-size:clamp(14px,4vw,18px);color:#ffe600}
+  .stat{font-size:clamp(18px,5vw,26px);margin:3px 0}
+  .stat b{color:#00f0ff}
+  #newbest{color:#ffe600;font-weight:800;margin:6px 0 12px;animation:pulse .8s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  #topbtns{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+    display:flex;gap:8px;z-index:4}
+  #topbtns button{width:42px;height:42px;border-radius:50%;font-size:18px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25)}
+  #topbtns button:active{background:rgba(255,255,255,.3)}
+  button:focus-visible{outline:2px solid #00f0ff;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){#newbest{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1" aria-label="Neon Runner game"></canvas>
+
+<div id="topbtns">
+  <button id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+  <button id="btnMute" title="Mute (M)" aria-label="Mute sound" aria-pressed="false">🔊</button>
+</div>
+
+<div id="menu" class="overlay">
+  <h1>NEON<span>RUNNER</span></h1>
+  <p class="sub">Run, jump and dodge &mdash; how far can you go?</p>
+  <button id="btnPlay" class="big">▶ PLAY</button>
+  <div class="best">High Score: <b id="menuBest">0</b></div>
+  <div class="help">
+    <b>Keyboard</b> &nbsp;Space / ↑ / W: Jump (press again in mid-air to double jump) &bull; ↓ / S: Duck &amp; fast fall<br>
+    <b>Mouse</b> &nbsp;Click: Jump<br>
+    <b>Touch</b> &nbsp;Tap: Jump &bull; Hold the left side or swipe down: Duck<br>
+    <b>Other</b> &nbsp;P / Esc: Pause &bull; M: Mute<br>
+    Grab coins for bonus points. A shield absorbs one hit.
+  </div>
+</div>
+
+<div id="pausebox" class="overlay hidden">
+  <h2>PAUSED</h2>
+  <button id="btnResume" class="big">▶ RESUME</button>
+</div>
+
+<div id="over" class="overlay hidden">
+  <h2>GAME OVER</h2>
+  <div class="stat">Score: <b id="finalScore">0</b></div>
+  <div class="stat">Level: <b id="finalLevel">1</b></div>
+  <div class="stat">High Score: <b id="finalBest">0</b></div>
+  <div id="newbest" class="hidden">🏆 NEW HIGH SCORE!</div>
+  <button id="btnRestart" class="big" style="margin-top:12px">↻ PLAY AGAIN</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. PLATFORM HOOKS  (CrazyGames-ready, standalone by default)
+   ---------------------------------------------------------------------
+   Every hook is a no-op, so the game runs fine on its own. To integrate
+   an SDK later, assign handlers here, or from outside the file:
+
+     window.NeonRunnerHooks = { onGameplayStart(){...}, ... }   // before this script
+     NeonRunner.hooks.onGameplayStart = () => {...}             // after load
+
+   Hook meaning:
+     onGameStart(info)     a new run was started (Play / Play Again)
+     onGameplayStart()     active gameplay begins or resumes (after countdown)
+     onGameplayStop(info)  gameplay stops: info.reason = 'pause' | 'hidden' |
+                           'api' | 'gameover'
+     onGameOver(stats)     run ended: { score, level, best, newBest }
+     onMuteChange(muted)   mute state changed (boolean)
+
+   Example for later (leave commented until the SDK script is on the page):
+     // const sdk = () => window.CrazyGames && window.CrazyGames.SDK;
+     // Hooks.onGameplayStart = () => sdk() && sdk().game.gameplayStart();
+     // Hooks.onGameplayStop  = () => sdk() && sdk().game.gameplayStop();
+     // Hooks.onGameOver      = () => sdk() && sdk().game.happytime();
+   ===================================================================== */
+const Hooks = {
+  onGameStart(info) {},
+  onGameplayStart() {},
+  onGameplayStop(info) {},
+  onGameOver(stats) {},
+  onMuteChange(muted) {}
+};
+if (typeof window.NeonRunnerHooks === 'object' && window.NeonRunnerHooks) Object.assign(Hooks, window.NeonRunnerHooks);
+function emit(name, arg) {
+  try { const fn = Hooks[name]; if (typeof fn === 'function') fn(arg); }
+  catch (e) { try { console.warn('[NeonRunner hook error]', name, e); } catch (_) {} }
+}
+
+/* =====================================================================
+   2. HELPERS & SAFE STORAGE
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// localStorage can throw (incognito, blocked cookies, iframes); fall back to memory.
+const mem = {};
+const store = {
+  get(k, d) {
+    try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d;
+  },
+  set(k, v) {
+    mem[k] = String(v);
+    try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+  }
+};
+
+// Touch UI hints: based on the *actual* last input, not just device capability.
+let touchMode = false;
+try { touchMode = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (e) {}
+addEventListener('pointerdown', e => { touchMode = (e.pointerType === 'touch' || e.pointerType === 'pen'); }, true);
+addEventListener('keydown', () => { touchMode = false; }, true);
+
+/* =====================================================================
+   3. CANVAS / RESPONSIVE
+   ===================================================================== */
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 800, H = 420, scale = 1, dpr = 1, cssW = 800, cssH = 420, groundY = 320;
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cssW = window.innerWidth; cssH = window.innerHeight;
+  cv.width = Math.max(1, Math.round(cssW * dpr)); cv.height = Math.max(1, Math.round(cssH * dpr));
+  cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+  scale = Math.min(cssH / 420, cssW / 560);
+  W = cssW / scale; H = cssH / scale;
+  groundY = H - 100;
+  if (p.on) p.y = groundY;
+}
+
+/* =====================================================================
+   4. AUDIO (Web Audio synth, no files)
+   ===================================================================== */
+let AC = null;
+let muted = store.get('nr_muted', '0') === '1';
+function initAudio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && !muted && AC.state !== 'running') { try { AC.resume(); } catch (e) {} }
+}
+function tone(f1, f2, dur, type = 'square', vol = 0.1, delay = 0) {
+  if (!AC || muted) return;
+  try {
+    const t = AC.currentTime + delay;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  } catch (e) {}
+}
+function noise(dur, vol) {
+  if (!AC || muted) return;
+  try {
+    const n = Math.floor(AC.sampleRate * dur);
+    const buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = AC.createBufferSource(), g = AC.createGain();
+    s.buffer = buf; g.gain.value = vol;
+    s.connect(g); g.connect(AC.destination); s.start();
+  } catch (e) {}
+}
+const sfx = {
+  jump()        { tone(320, 720, 0.16, 'square', 0.08); },
+  djump()       { tone(480, 980, 0.14, 'triangle', 0.12); },
+  land()        { tone(140, 70, 0.07, 'sine', 0.1); },
+  coin()        { const f = 880 * Math.pow(1.06, Math.min(combo, 8));
+                  tone(f, f, 0.06, 'square', 0.06); tone(f * 1.5, f * 1.5, 0.12, 'square', 0.06, 0.06); },
+  level()       { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.15, 'square', 0.08, i * 0.09)); },
+  shield()      { [660, 880, 1320].forEach((f, i) => tone(f, f * 1.02, 0.12, 'triangle', 0.1, i * 0.07)); },
+  shieldBreak() { noise(0.25, 0.22); tone(900, 120, 0.3, 'sawtooth', 0.12); },
+  hit()         { noise(0.4, 0.3); tone(220, 40, 0.5, 'sawtooth', 0.16); },
+  tick()        { tone(700, 700, 0.07, 'square', 0.06); },
+  click()       { tone(600, 800, 0.06, 'square', 0.06); }
+};
+
+/* =====================================================================
+   5. GAME STATE
+   ===================================================================== */
+const p = { x: 80, y: 320, vy: 0, w: 34, h: 44, jumps: 0, duck: false, on: true };
+let state = 'menu';   // menu | play | pause | countdown | over
+let score = 0, level = 1, speed = 280, bgOff = 0, tAll = 0, spawnT = 1.2;
+let shake = 0, banner = 0, flash = 0, combo = 0, comboT = 0, dustT = 0, hintT = 0;
+let shield = false, invuln = 0, shieldCd = 14, cdT = 0, cdLast = 0;
+let newBest = false, overAt = 0, pending = null;
+let obs = [], coins = [], pickups = [], parts = [];
+let kbdDuck = false, touchDuck = false;
+let jumpPtr = null, duckPtr = null, startY = 0;
+
+let best = (() => { const n = parseInt(store.get('nr_best', '0'), 10); return Number.isFinite(n) && n > 0 ? n : 0; })();
+
+// background data
+const stars = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), s: rand(0.6, 2), t: rand(0, 6) }));
+const bl = []; let LW = 0;
+for (let i = 0; i < 30; i++) {
+  const w = rand(40, 90), h = rand(50, 180);
+  bl.push({ x: LW, w, h, s: (Math.random() * 100) | 0 });
+  LW += w + rand(4, 14);
+}
+
+function resetInput() {
+  kbdDuck = false; touchDuck = false; jumpPtr = null; duckPtr = null;
+}
+function reset() {
+  score = 0; level = 1; speed = 280; spawnT = 1.2; pending = null;
+  obs = []; coins = []; pickups = []; parts = [];
+  shake = 0; banner = 0; flash = 0; combo = 0; comboT = 0; hintT = 5;
+  shield = false; invuln = 0; shieldCd = rand(12, 18);
+  p.y = groundY; p.vy = 0; p.jumps = 0; p.duck = false; p.on = true; p.h = 44;
+  newBest = false;
+  resetInput();
+}
+
+/* =====================================================================
+   6. LIFECYCLE: start / pause / resume / game over / mute
+   ===================================================================== */
+function show(id) {
+  ['menu', 'pausebox', 'over'].forEach(i => $(i).classList.toggle('hidden', i !== id));
+}
+function startGame() {
+  initAudio(); sfx.click();
+  try { window.focus(); } catch (e) {}
+  reset(); state = 'play'; show(null);
+  emit('onGameStart', { level: 1 });
+  emit('onGameplayStart');
+}
+function pauseGame(reason) {
+  if (state !== 'play' && state !== 'countdown') return;
+  const wasPlaying = state === 'play';
+  state = 'pause'; show('pausebox'); resetInput();
+  if (wasPlaying) emit('onGameplayStop', { reason: reason || 'pause' });
+}
+function resumeGame() {
+  if (state !== 'pause') return;
+  initAudio();
+  show(null); resetInput();
+  state = 'countdown'; cdT = 2.4; cdLast = 4;   // 3-2-1, then gameplay continues
+}
+function togglePause() {
+  if (state === 'play' || state === 'countdown') pauseGame('pause');
+  else if (state === 'pause') resumeGame();
+}
+function gameOver() {
+  state = 'over'; overAt = performance.now();
+  shake = 0.5; flash = 0.5; sfx.hit(); resetInput();
+  burst(p.x + p.w / 2, p.y - p.h / 2, 34, '#00e5ff', 320, 0.9);
+  burst(p.x + p.w / 2, p.y - p.h / 2, 20, '#ff2d95', 260, 0.8);
+  const s = Math.floor(score);
+  if (s > best) { best = s; newBest = true; store.set('nr_best', best); }
+  $('finalScore').textContent = s;
+  $('finalLevel').textContent = level;
+  $('finalBest').textContent = best;
+  $('menuBest').textContent = best;
+  $('newbest').classList.toggle('hidden', !newBest);
+  setTimeout(() => { if (state === 'over') show('over'); }, 650);
+  emit('onGameplayStop', { reason: 'gameover' });
+  emit('onGameOver', { score: s, level, best, newBest });
+}
+function updateMuteBtn() {
+  const b = $('btnMute');
+  b.textContent = muted ? '🔇' : '🔊';
+  b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  b.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+  b.title = (muted ? 'Unmute' : 'Mute') + ' (M)';
+}
+function setMuted(v) {
+  v = !!v;
+  if (v === muted) return;
+  muted = v; store.set('nr_muted', muted ? '1' : '0');
+  updateMuteBtn();
+  if (!muted) initAudio();
+  emit('onMuteChange', muted);
+}
+const canRestart = () => performance.now() - overAt > 600;
+
+/* =====================================================================
+   7. PARTICLES & ACTIONS
+   ===================================================================== */
+function burst(x, y, n, col, spd = 200, life = 0.5) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = rand(spd * 0.3, spd);
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(life * 0.5, life), max: life, col, size: rand(2, 5) });
+  }
+}
+function jump() {
+  if (state !== 'play' || p.jumps >= 2) return;
+  const first = p.jumps === 0;
+  p.vy = first ? -650 : -570;
+  p.jumps++; p.on = false;
+  first ? sfx.jump() : sfx.djump();
+  burst(p.x + p.w / 2, p.y, first ? 6 : 12, first ? '#9ff' : '#ff8bd0', 140, 0.35);
+}
+
+/* =====================================================================
+   8. SPAWNING (with minimum safe spacing)
+   ===================================================================== */
+function makeObstacle() {
+  const r = Math.random(), x0 = W + 40;
+  if (level >= 2 && r < 0.28) return { t: 'drone', x: x0, dy: 30, w: 42, h: 28 };
+  if (r < 0.62) {
+    const wide = level >= 3 && Math.random() < 0.35;
+    return { t: 'block', x: x0, dy: 0, w: wide ? 64 : rand(30, 40), h: rand(28, 54) };
+  }
+  const n = 1 + (level >= 4 ? Math.floor(Math.random() * 3) : level >= 2 ? Math.floor(Math.random() * 2) : 0);
+  return { t: 'spike', x: x0, dy: 0, w: 28 * n, h: 30, n };
+}
+// Horizontal space (px) needed between prev's right edge and next's left edge.
+// Covers air-time of a jump, landing and re-aiming; extra for duck<->jump switches.
+function requiredGap(prev, next) {
+  let gap = speed * 0.55 + prev.w * 0.6 + next.w * 0.3 + 36;
+  if ((prev.t === 'drone') !== (next.t === 'drone')) gap += speed * 0.14;   // duck <-> jump switch
+  return Math.max(200, gap);
+}
+function trySpawn() {
+  if (!pending) pending = makeObstacle();
+  const x0 = W + 40;
+  pending.x = x0;
+  let right = -Infinity, prev = null;
+  for (const o of obs) if (o.x + o.w > right) { right = o.x + o.w; prev = o; }
+  if (prev && x0 - right < requiredGap(prev, pending)) return false;   // too close: wait
+
+  const o = pending; pending = null;
+  obs.push(o);
+
+  if (o.t === 'drone') {
+    if (Math.random() < 0.6) for (let i = 0; i < 3; i++) coins.push({ x: o.x + i * 30 + 4, dy: 14, ph: rand(0, 6) });
+  } else if (Math.random() < 0.55) {
+    for (let i = 0; i < 5; i++) {
+      coins.push({ x: o.x + o.w / 2 + (i - 2) * 34, dy: o.h + 28 + Math.sin(i / 4 * Math.PI) * 34, ph: rand(0, 6) });
+    }
+  }
+  // Shield power-up: placed mid-way in the free gap before this obstacle.
+  if (!shield && shieldCd <= 0 && pickups.length === 0 && prev) {
+    const mx = (right + x0) / 2;
+    if (mx > W * 0.3) { pickups.push({ x: mx, dy: 34 }); shieldCd = rand(20, 32); }
+  }
+  return true;
+}
+
+/* =====================================================================
+   9. UPDATE
+   ===================================================================== */
+function hitbox(o) {
+  const bottom = groundY - o.dy;
+  if (o.t === 'block') return { x: o.x + 3, y: bottom - o.h + 3, w: o.w - 6, h: o.h - 3 };
+  if (o.t === 'spike') return { x: o.x + o.w * 0.15, y: bottom - o.h * 0.7, w: o.w * 0.7, h: o.h * 0.7 };
+  return { x: o.x + 5, y: bottom - o.h + 4, w: o.w - 10, h: o.h - 8 };
+}
+const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+function updateParticles(dt) {
+  for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 600 * dt; q.life -= dt; }
+  parts = parts.filter(q => q.life > 0);
+}
+
+function step(dt) {
+  speed = Math.min(280 + (level - 1) * 38, 660);
+  score += speed * dt * 0.04;
+  const nl = 1 + Math.floor(score / 200);
+  if (nl > level) { level = nl; banner = 1.8; flash = 0.3; sfx.level(); }
+  bgOff += speed * dt;
+  if (hintT > 0) hintT -= dt;
+  if (shieldCd > 0) shieldCd -= dt;
+  if (invuln > 0) invuln -= dt;
+
+  // player physics
+  p.duck = kbdDuck || touchDuck;
+  p.h = p.duck ? 26 : 44;
+  const was = p.on, prevVy = p.vy;
+  p.vy += (p.duck && !p.on ? 4500 : 1800) * dt;
+  p.y += p.vy * dt;
+  if (p.y >= groundY) {
+    p.y = groundY; p.vy = 0; p.on = true; p.jumps = 0;
+    if (!was) { if (prevVy > 450) sfx.land(); burst(p.x + p.w / 2, groundY, 6, '#aaa', 120, 0.3); }
+  } else p.on = false;
+  dustT -= dt;
+  if (p.on && dustT <= 0) {
+    dustT = 0.07;
+    parts.push({ x: p.x + 4, y: groundY - 2, vx: -speed * 0.25, vy: rand(-60, -10), life: 0.3, max: 0.3, col: 'rgba(200,200,255,.6)', size: rand(2, 4) });
+  }
+
+  // spawning
+  spawnT -= dt;
+  if (spawnT <= 0) spawnT = trySpawn() ? Math.max(0.78, rand(1.0, 1.75) - level * 0.05) : 0.05;
+
+  // obstacles
+  const dx = speed * dt;
+  const ph = { x: p.x + 6, y: p.y - p.h + 4, w: p.w - 12, h: p.h - 6 };
+  for (const o of obs) {
+    o.x -= dx;
+    if (o.dead || invuln > 0 || !overlap(ph, hitbox(o))) continue;
+    if (shield) {                       // shield absorbs this hit
+      shield = false; invuln = 1.4; o.dead = true;
+      sfx.shieldBreak(); flash = 0.25; shake = 0.25;
+      const hb = hitbox(o);
+      burst(hb.x + hb.w / 2, hb.y + hb.h / 2, 24, '#00ffa6', 280, 0.6);
+    } else { gameOver(); return; }
+  }
+
+  // coins
+  const cx = p.x + p.w / 2, cy = p.y - p.h / 2;
+  for (const c of coins) {
+    c.x -= dx;
+    const yy = groundY - c.dy;
+    if (!c.got && Math.hypot(c.x - cx, yy - cy) < 24) {
+      c.got = true; combo++; comboT = 1.5; score += 10; sfx.coin();
+      burst(c.x, yy, 8, '#ffe600', 160, 0.4);
+    }
+  }
+  // pickups
+  for (const s of pickups) {
+    s.x -= dx;
+    const yy = groundY - s.dy;
+    if (!s.got && Math.hypot(s.x - cx, yy - cy) < 30) {
+      s.got = true;
+      if (!shield) { shield = true; sfx.shield(); burst(s.x, yy, 18, '#00ffa6', 220, 0.5); }
+    }
+  }
+  obs = obs.filter(o => !o.dead && o.x + o.w > -100);
+  coins = coins.filter(c => !c.got && c.x > -50);
+  pickups = pickups.filter(s => !s.got && s.x > -50);
+  if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
+
+  updateParticles(dt);
+  shake = Math.max(0, shake - dt); banner = Math.max(0, banner - dt); flash = Math.max(0, flash - dt);
+}
+
+function idle(dt) {
+  if (state === 'menu') { bgOff += 120 * dt; p.y = groundY; p.on = true; p.h = 44; }
+  if (state === 'over') updateParticles(dt);
+  if (state === 'countdown') {
+    cdT -= dt;
+    const n = Math.ceil(cdT / 0.8);
+    if (n !== cdLast && n > 0) { cdLast = n; sfx.tick(); }
+    if (cdT <= 0) { state = 'play'; emit('onGameplayStart'); }
+  }
+  shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
+}
+
+/* =====================================================================
+   10. DRAWING
+   ===================================================================== */
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawBackground(hue) {
+  const g = ctx.createLinearGradient(0, 0, 0, groundY);
+  g.addColorStop(0, `hsl(${hue},70%,8%)`);
+  g.addColorStop(1, `hsl(${(hue + 40) % 360},75%,24%)`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  for (const s of stars) {
+    const x = (((s.x * W - bgOff * 0.03 * s.s) % W) + W) % W;
+    ctx.globalAlpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(tAll * 2 + s.t));
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x, s.y * groundY * 0.85, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+
+  const sx = W * 0.72, sy = groundY * 0.5;
+  const sg = ctx.createRadialGradient(sx, sy, 5, sx, sy, 90);
+  sg.addColorStop(0, `hsla(${(hue + 80) % 360},100%,75%,1)`);
+  sg.addColorStop(0.35, `hsla(${(hue + 40) % 360},100%,60%,.55)`);
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 90, 0, 7); ctx.fill();
+
+  const off = (bgOff * 0.2) % LW;
+  for (let k = 0; k < 3; k++) {
+    const base = k * LW - off;
+    if (base > W) break;
+    for (const b of bl) {
+      const x = base + b.x;
+      if (x > W || x + b.w < 0) continue;
+      const top = groundY - b.h;
+      ctx.fillStyle = `hsl(${hue},45%,11%)`;
+      ctx.fillRect(x, top, b.w, b.h);
+      ctx.fillStyle = `hsla(${(hue + 60) % 360},100%,70%,.55)`;
+      let row = 0;
+      for (let wy = top + 8; wy < groundY - 10; wy += 14, row++) {
+        let col = 0;
+        for (let wx = x + 6; wx < x + b.w - 8; wx += 11, col++) {
+          if (((row * 31 + col * 17 + b.s) % 7) === 0) ctx.fillRect(wx, wy, 4, 6);
+        }
+      }
+    }
+  }
+}
+
+function drawGround(hue) {
+  ctx.fillStyle = `hsl(${hue},50%,6%)`;
+  ctx.fillRect(0, groundY, W, H - groundY);
+  const lc = `hsl(${(hue + 60) % 360},100%,60%)`;
+  ctx.strokeStyle = lc; ctx.lineWidth = 3;
+  ctx.shadowColor = lc; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5;
+  const o = bgOff % 60;
+  for (let x = -o; x < W + 120; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(W / 2 + (x - W / 2) * 3, H); ctx.stroke();
+  }
+  for (let t = 0.25; t <= 1.01; t += 0.25) {
+    const y = groundY + (H - groundY) * t * t;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPlayer() {
+  const x = p.x, top = p.y - p.h, bodyH = p.h - 9;
+  ctx.save();
+  if (invuln > 0) ctx.globalAlpha = (Math.floor(tAll * 14) % 2) ? 0.3 : 1;   // blink
+  ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 18;
+  ctx.fillStyle = '#00e5ff';
+  rr(x, top, p.w, bodyH, 8); ctx.fill();
+  const run = p.on ? tAll * 18 : 0;
+  const l1 = p.on ? Math.max(0, Math.sin(run)) * 5 : 4;
+  const l2 = p.on ? Math.max(0, Math.sin(run + Math.PI)) * 5 : 4;
+  ctx.fillRect(x + 5, p.y - 9, 9, 9 - l1);
+  ctx.fillRect(x + p.w - 14, p.y - 9, 9, 9 - l2);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#0a0618';
+  rr(x + p.w - 20, top + (p.duck ? 4 : 8), 17, 10, 4); ctx.fill();
+  ctx.fillStyle = '#ff2d95';
+  ctx.fillRect(x + p.w - 10, top + (p.duck ? 7 : 11), 5, 4);
+  if (shield) {
+    ctx.globalAlpha = 0.55 + 0.3 * Math.sin(tAll * 8);
+    ctx.strokeStyle = '#00ffa6'; ctx.lineWidth = 3;
+    ctx.shadowColor = '#00ffa6'; ctx.shadowBlur = 16;
+    ctx.fillStyle = 'rgba(0,255,166,.12)';
+    ctx.beginPath(); ctx.ellipse(x + p.w / 2, top + p.h / 2, p.w * 0.95, p.h * 0.78, 0, 0, 7);
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawObstacle(o) {
+  const bottom = groundY - o.dy;
+  ctx.save();
+  if (o.t === 'block') {
+    ctx.shadowColor = '#ff2d95'; ctx.shadowBlur = 16;
+    ctx.fillStyle = '#ff2d95'; rr(o.x, bottom - o.h, o.w, o.h, 4); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
+    ctx.save(); rr(o.x, bottom - o.h, o.w, o.h, 4); ctx.clip();
+    ctx.beginPath();
+    for (let i = -o.h; i < o.w + o.h; i += 12) { ctx.moveTo(o.x + i, bottom); ctx.lineTo(o.x + i + o.h, bottom - o.h); }
+    ctx.stroke(); ctx.restore();
+  } else if (o.t === 'spike') {
+    ctx.shadowColor = '#ff9100'; ctx.shadowBlur = 16; ctx.fillStyle = '#ffb300';
+    const sw = o.w / o.n;
+    for (let i = 0; i < o.n; i++) {
+      ctx.beginPath();
+      ctx.moveTo(o.x + i * sw, bottom);
+      ctx.lineTo(o.x + i * sw + sw / 2, bottom - o.h);
+      ctx.lineTo(o.x + (i + 1) * sw, bottom);
+      ctx.closePath(); ctx.fill();
+    }
+  } else {
+    const cx = o.x + o.w / 2, cy = bottom - o.h / 2;
+    ctx.shadowColor = '#ff3b3b'; ctx.shadowBlur = 16;
+    ctx.fillStyle = '#ff4d4d';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 3, o.w / 2, o.h / 2 - 2, 0, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#220'; ctx.beginPath(); ctx.arc(cx - 6, cy + 3, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffe600'; ctx.beginPath(); ctx.arc(cx - 7, cy + 3, 2.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    const wob = Math.sin(tAll * 40) * 10 + 16;
+    ctx.beginPath(); ctx.moveTo(cx - wob, cy - o.h / 2 + 1); ctx.lineTo(cx + wob, cy - o.h / 2 + 1);
+    ctx.moveTo(cx, cy - o.h / 2 + 1); ctx.lineTo(cx, cy - 4); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawCoin(c) {
+  const y = groundY - c.dy, w = Math.abs(Math.cos(tAll * 4 + c.ph)) * 9 + 2;
+  ctx.save();
+  ctx.shadowColor = '#ffe600'; ctx.shadowBlur = 12; ctx.fillStyle = '#ffd400';
+  ctx.beginPath(); ctx.ellipse(c.x, y, w, 9, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawPickup(s) {
+  const y = groundY - s.dy + Math.sin(tAll * 4) * 3;
+  ctx.save();
+  ctx.shadowColor = '#00ffa6'; ctx.shadowBlur = 18;
+  ctx.strokeStyle = '#00ffa6'; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(0,255,166,.22)';
+  ctx.beginPath(); ctx.arc(s.x, y, 15, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#00ffa6';
+  ctx.beginPath();
+  ctx.moveTo(s.x, y - 8); ctx.lineTo(s.x + 7, y - 5); ctx.lineTo(s.x + 6, y + 3);
+  ctx.lineTo(s.x, y + 9); ctx.lineTo(s.x - 6, y + 3); ctx.lineTo(s.x - 7, y - 5);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const q of parts) {
+    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    ctx.fillStyle = q.col;
+    ctx.fillRect(q.x, q.y, q.size, q.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawHUD() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fs = Math.max(14, Math.min(26, cssW / 30));
+  const pad = 14;
+  ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 8;
+  ctx.fillStyle = '#fff'; ctx.font = `800 ${fs * 1.3}px system-ui,monospace`;
+  ctx.fillText('SCORE ' + String(Math.floor(score)).padStart(5, '0'), pad, pad);
+  ctx.shadowBlur = 0;
+  ctx.font = `600 ${fs * 0.8}px system-ui,monospace`;
+  ctx.fillStyle = '#ffe600';
+  ctx.fillText('BEST ' + Math.max(best, Math.floor(score)), pad, pad + fs * 1.5);
+  ctx.fillStyle = '#9ff';
+  ctx.fillText('LEVEL ' + level + (combo > 1 ? '   COMBO x' + combo : ''), pad, pad + fs * 2.4);
+  let y = pad + fs * 3.3;
+  if (shield) {
+    ctx.fillStyle = '#00ffa6'; ctx.shadowColor = '#00ffa6'; ctx.shadowBlur = 8;
+    ctx.fillText('SHIELD READY', pad, y); ctx.shadowBlur = 0;
+    y += fs * 0.95;
+  }
+  const bw = Math.min(160, cssW * 0.35);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(pad, y + 2, bw, 5);
+  ctx.fillStyle = '#ff2d95'; ctx.fillRect(pad, y + 2, bw * ((score % 200) / 200), 5);
+
+  if (banner > 0) {
+    const a = Math.min(1, banner * 1.5), s = 1 + (1.8 - banner) * 0.15;
+    ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${Math.min(64, cssW / 9) * s}px system-ui`;
+    ctx.shadowColor = '#ff2d95'; ctx.shadowBlur = 24; ctx.fillStyle = '#fff';
+    ctx.fillText('LEVEL ' + level + '!', cssW / 2, cssH * 0.28);
+    ctx.font = `700 ${Math.min(22, cssW / 26)}px system-ui`; ctx.shadowBlur = 0; ctx.fillStyle = '#9ff';
+    ctx.fillText('Speed up \u2014 stay sharp!', cssW / 2, cssH * 0.28 + Math.min(54, cssW / 11));
+    ctx.globalAlpha = 1;
+  }
+  if (state === 'countdown') {
+    const n = Math.max(1, Math.ceil(cdT / 0.8));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${Math.min(120, cssW / 5)}px system-ui`;
+    ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 26; ctx.fillStyle = '#fff';
+    ctx.fillText(String(n), cssW / 2, cssH * 0.4);
+    ctx.shadowBlur = 0;
+  }
+  // Touch hints: only when the last real input was touch/pen
+  if (state === 'play' && hintT > 0 && touchMode) {
+    ctx.globalAlpha = Math.min(1, hintT) * 0.8;
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(0, cssH * 0.55, cssW * 0.3, cssH * 0.45);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.max(13, cssW / 36)}px system-ui`;
+    ctx.fillText('HOLD = DUCK', cssW * 0.15, cssH * 0.8);
+    ctx.fillText('TAP = JUMP', cssW * 0.65, cssH * 0.8);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+
+function draw() {
+  const hue = (250 + (level - 1) * 28) % 360;
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  if (shake > 0) ctx.translate(rand(-1, 1) * shake * 16, rand(-1, 1) * shake * 16);
+  drawBackground(hue);
+  drawGround(hue);
+  coins.forEach(drawCoin);
+  pickups.forEach(drawPickup);
+  obs.forEach(drawObstacle);
+  if (state !== 'over') drawPlayer();
+  drawParticles();
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  if (flash > 0) { ctx.globalAlpha = Math.min(0.5, flash); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  if (state !== 'menu') drawHUD();
+}
+
+/* =====================================================================
+   11. MAIN LOOP
+   ===================================================================== */
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(((ts - last) / 1000) || 0, 0.033); last = ts;
+  tAll += dt;
+  if (state === 'play') step(dt); else idle(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   12. INPUT
+   ===================================================================== */
+addEventListener('keydown', e => {
+  initAudio();
+  const k = e.code;
+  if (k === 'Space' || k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault();
+  if (e.repeat) return;
+  if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW') {
+    if (state === 'play') jump();
+    else if (state === 'menu') startGame();
+    else if (state === 'over' && canRestart()) startGame();
+    else if (state === 'pause') resumeGame();
+  } else if (k === 'ArrowDown' || k === 'KeyS') {
+    kbdDuck = true;
+  } else if (k === 'Enter') {
+    if (state === 'menu') startGame();
+    else if (state === 'over' && canRestart()) startGame();
+    else if (state === 'pause') resumeGame();
+  } else if (k === 'KeyP' || k === 'Escape') {
+    togglePause();
+  } else if (k === 'KeyM') {
+    setMuted(!muted);
+  }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') kbdDuck = false;
+  if (e.code === 'Space') e.preventDefault();
+});
+
+cv.addEventListener('pointerdown', e => {
+  initAudio();
+  try { window.focus(); } catch (_) {}
+  if (state !== 'play') return;
+  e.preventDefault();
+  if (e.pointerType === 'touch' && e.clientX < cssW * 0.3) {
+    duckPtr = e.pointerId; touchDuck = true;
+  } else {
+    jump();
+    if (e.pointerType === 'touch') { jumpPtr = e.pointerId; startY = e.clientY; }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId === jumpPtr && e.clientY - startY > 35) touchDuck = true;
+});
+function ptrUp(e) {
+  if (e.pointerId === duckPtr) { duckPtr = null; touchDuck = false; }
+  if (e.pointerId === jumpPtr) { jumpPtr = null; if (duckPtr === null) touchDuck = false; }
+}
+cv.addEventListener('pointerup', ptrUp);
+cv.addEventListener('pointercancel', ptrUp);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+const clickBtn = (id, fn) => $(id).addEventListener('click', e => { e.currentTarget.blur(); initAudio(); fn(); });
+clickBtn('btnPlay', startGame);
+clickBtn('btnRestart', startGame);
+clickBtn('btnResume', resumeGame);
+clickBtn('btnPause', togglePause);
+clickBtn('btnMute', () => setMuted(!muted));
+
+/* =====================================================================
+   13. PAGE LIFECYCLE
+   ===================================================================== */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseGame('hidden');
+    if (AC && AC.state === 'running') { try { AC.suspend(); } catch (e) {} }
+  } else if (AC && !muted) { try { AC.resume(); } catch (e) {} }
+});
+addEventListener('blur', () => { pauseGame('hidden'); resetInput(); });
+addEventListener('pagehide', () => pauseGame('hidden'));
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 150));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+
+/* =====================================================================
+   14. BOOT + small public API (for a future SDK wrapper)
+   ===================================================================== */
+window.NeonRunner = {
+  hooks: Hooks,
+  setMuted,
+  isMuted: () => muted,
+  pause: () => pauseGame('api'),
+  resume: resumeGame
+};
+$('menuBest').textContent = best;
+updateMuteBtn();
+resize();
+p.y = groundY;
+requestAnimationFrame(frame);
+})();
+<\/script>
+</body>
+</html>
+
+</script>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. CONFIG
+   ===================================================================== */
+const SITE = Object.assign({ name: 'Gameverse', email: '' }, window.SITE || {});
+const DATA_URL = 'games.json';                       // optional external list (takes priority)
+const SITE_TITLE = SITE.name + ' — Free Online Games';
+const $ = id => document.getElementById(id);
+
+/* tiny DOM helper: h('div', {class:'x'}, child, 'text') — uses textContent, never innerHTML */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in (props || {})) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.setAttribute('style', v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids) if (c != null) el.append(c.nodeType ? c : document.createTextNode(c));
+  return el;
+}
+
+/* =====================================================================
+   2. DATA LOADING + VALIDATION
+   ===================================================================== */
+const state = { games: [], byId: new Map(), tag: 'All', q: '' };
+
+function safePath(path) {
+  // Relative paths are always fine (even when the page is opened from a phone file manager).
+  // Absolute URLs must be http(s), so javascript:, data: etc. are rejected.
+  if (/^[a-z][a-z0-9+.\-]*:/i.test(path)) return /^https?:/i.test(path) ? path : null;
+  return path;
+}
+function hashHue(s) { let n = 0; for (const c of s) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n % 360; }
+
+function normalize(list) {
+  const out = [], seen = new Set();
+  for (const g of Array.isArray(list) ? list : []) {
+    const id = g && typeof g.id === 'string' ? g.id.trim() : '';
+    const title = g && typeof g.title === 'string' ? g.title.trim() : '';
+    const path = g && typeof g.path === 'string' ? safePath(g.path.trim()) : null;
+    if (!/^[\w-]+$/.test(id) || !title || !path || seen.has(id)) { console.warn('[portal] skipped invalid/duplicate game entry:', g); continue; }
+    seen.add(id);
+    const hue = Number.isFinite(+g.hue) && g.hue !== '' && g.hue != null ? ((+g.hue % 360) + 360) % 360 : hashHue(id);
+    out.push({
+      id, title, path,
+      inline: typeof g.inline === 'string' && /^[\w-]+$/.test(g.inline) ? g.inline : '',   // optional: id of an embedded copy of the game
+      description: String(g.description || ''),
+      tag: String(g.tag || 'Games'),
+      access: g.access === 'pro' ? 'pro' : 'free',
+      icon: g.icon ? String(g.icon) : title.charAt(0).toUpperCase(),
+      hue
+    });
+  }
+  return out;
+}
+
+async function loadGames() {
+  let raw = null;
+  if (/^https?:$/.test(location.protocol)) {         // external list only when hosted (not from a local file)
+    try {
+      const r = await fetch(DATA_URL, { cache: 'no-cache' });
+      if (r.ok) raw = await r.json();
+    } catch (e) {}
+  }
+  if (raw && !Array.isArray(raw)) raw = raw.games;
+  let list = normalize(raw);
+  if (!list.length) {                                // fall back to inline list
+    try { list = normalize(JSON.parse($('games-data').textContent)); } catch (e) { list = []; }
+  }
+  return list;
+}
+
+/* =====================================================================
+   3. RENDERING (grid, filters)
+   ===================================================================== */
+function renderChips() {
+  const tags = ['All', ...new Set(state.games.map(g => g.tag))];
+  const box = $('chips'); box.replaceChildren();
+  for (const t of tags) {
+    box.append(h('button', { class: 'chip', type: 'button', 'data-tag': t, 'aria-pressed': t === state.tag ? 'true' : 'false' }, t));
+  }
+}
+function makeCard(g) {
+  const pro = g.access === 'pro';
+  const art = h('div', { class: 'art', style: '--h:' + g.hue },
+    h('span', { class: 'badge ' + g.access }, pro ? 'PRO' : 'FREE'),
+    h('span', { class: 'icon', 'aria-hidden': 'true' }, g.icon));
+  const body = h('div', { class: 'body' },
+    h('span', { class: 'tag' }, g.tag),
+    h('h3', null, g.title),
+    h('p', null, g.description),
+    h('span', { class: 'cta' }, pro ? '🔒 Unlock with Pro' : '▶ Play now'));
+  return pro
+    ? h('button', { class: 'card pro', type: 'button', 'data-id': g.id, 'aria-label': g.title + ' — Pro game, subscription required' }, art, body)
+    : h('a', { class: 'card', href: '#/play/' + g.id, 'aria-label': 'Play ' + g.title }, art, body);
+}
+function renderGrid() {
+  const q = state.q.trim().toLowerCase();
+  const list = state.games.filter(g =>
+    (state.tag === 'All' || g.tag === state.tag) &&
+    (!q || (g.title + ' ' + g.description + ' ' + g.tag).toLowerCase().includes(q)));
+  const grid = $('grid'); grid.replaceChildren(); grid.removeAttribute('aria-busy');
+  if (!list.length) {
+    grid.append(h('div', { class: 'empty' }, state.games.length ? 'No games match your search.' : 'No games available yet. Check back soon!'));
+  } else {
+    const frag = document.createDocumentFragment();
+    list.forEach(g => frag.append(makeCard(g)));
+    grid.append(frag);
+  }
+  $('count').textContent = list.length + (list.length === 1 ? ' game' : ' games');
+}
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.tag = b.dataset.tag;
+  $('chips').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b ? 'true' : 'false'));
+  renderGrid();
+});
+$('search').addEventListener('input', e => { state.q = e.target.value; renderGrid(); });
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('button.card'); if (!b) return;
+  const g = state.byId.get(b.dataset.id); if (g) openModal(g, b);
+});
+
+/* =====================================================================
+   4. PLAYER VIEW
+   ===================================================================== */
+const player = $('player'), frame = $('pFrame'), loader = $('pLoad');
+let currentGame = null, inApp = false;
+const fsEl = player;
+const fsSupported = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+$('pFull').hidden = !fsSupported;
+
+/* A game can be embedded in this same file inside a plain-text script block that holds its HTML
+   (every closing script tag written with a backslash before the slash). Set "inline" to that
+   block's id in the game's entry. */
+function inlineHtml(g) {
+  if (!g.inline) return null;
+  const n = document.getElementById(g.inline);
+  return n ? n.textContent.replace(/<\\\/script/gi, '<\/script') : null;
+}
+function loadFrame(g) {
+  const html = inlineHtml(g);
+  if (html) { frame.removeAttribute('src'); frame.srcdoc = html; }
+  else { frame.removeAttribute('srcdoc'); frame.src = g.path; }
+}
+
+function openPlayer(g) {
+  if (currentGame === g) return;
+  currentGame = g;
+  $('pTitle').textContent = g.title;
+  $('pOpen').href = g.path;
+  $('pOpen').hidden = !!inlineHtml(g);
+  document.title = g.title + ' — ' + SITE.name;
+  document.body.classList.add('playing');
+  $('main').inert = true;
+  loader.hidden = false; loader.textContent = 'LOADING ' + g.title.toUpperCase() + '…';
+  player.hidden = false;
+  frame.title = g.title;
+  loadFrame(g);
+}
+function closePlayer() {
+  if (!currentGame) return;
+  currentGame = null;
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  frame.removeAttribute('srcdoc');
+  frame.src = 'about:blank';                           // stops game loop + audio
+  player.hidden = true;
+  document.body.classList.remove('playing');
+  $('main').inert = false;
+  document.title = SITE_TITLE;
+}
+frame.addEventListener('load', () => {
+  if (!currentGame || frame.getAttribute('src') === 'about:blank') return;
+  loader.hidden = true;
+  try { frame.focus(); frame.contentWindow.focus(); } catch (e) {}   // keyboard goes straight to the game
+});
+$('pBack').addEventListener('click', () => {
+  if (inApp) { inApp = false; history.back(); } else location.replace('#/');
+});
+$('pReload').addEventListener('click', () => {
+  if (!currentGame) return;
+  loader.hidden = false;
+  frame.removeAttribute('srcdoc');
+  frame.src = 'about:blank';
+  setTimeout(() => { if (currentGame) loadFrame(currentGame); }, 30);
+});
+$('pFull').addEventListener('click', () => {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+  } catch (e) {}
+});
+// remember in-app navigation so "Back" doesn't leave the site
+$('grid').addEventListener('click', e => { if (e.target.closest('a.card')) inApp = true; });
+
+/* =====================================================================
+   5. PRO MODAL (accessible: focus trap, Esc, backdrop click)
+   ===================================================================== */
+const modal = $('modal'), modalCard = modal.querySelector('.modal-card');
+let lastFocus = null;
+
+function openModal(g, trigger) {
+  lastFocus = trigger || document.activeElement;
+  $('modalGame').textContent = g.title;
+  modal.hidden = false;
+  $('main').inert = true;
+  $('modalClose').focus();
+}
+function closeModal() {
+  if (modal.hidden) return;
+  modal.hidden = true;
+  if (!currentGame) $('main').inert = false;
+  if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  if (/^#\/play\//.test(location.hash)) location.replace('#/');   // came from a pro deep link
+}
+modal.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) closeModal(); });
+$('modalClose').addEventListener('click', closeModal);
+document.addEventListener('keydown', e => {
+  if (modal.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
+  else if (e.key === 'Tab') {                                   // single focusable control → keep focus inside
+    e.preventDefault(); $('modalClose').focus();
+  }
+});
+
+/* =====================================================================
+   5b. INFO POPUPS  (Privacy Policy / Terms / Contact)
+   Edit the text in DOCS below. Each entry is a title and a list of
+   blocks: ['h', 'Heading'] or ['p', 'Paragraph']. {name} and {email}
+   are replaced from SITE settings at the top of the page.
+   ===================================================================== */
+const DOCS = {
+  privacy: { title: 'Privacy Policy', blocks: [
+    ['p', 'Last updated: December 2026. This policy explains what {name} does with information when you visit and play games on this website.'],
+    ['h', 'No account needed'],
+    ['p', '{name} does not ask you to sign up or log in, and we do not ask for your name, phone number or address to play.'],
+    ['h', 'Information stored on your device'],
+    ['p', 'Our games save things like your high score and sound on/off setting in your browser\u2019s local storage. This stays on your device. You can clear it any time from your browser settings.'],
+    ['h', 'Analytics and advertising'],
+    ['p', 'We may use analytics tools (for example Google Analytics) to count visits and see which games are popular, and we may show ads from third-party networks (for example Google AdSense) to support the site. These services can use cookies or similar technology and may collect information such as your IP address, device and browser type, and pages visited. Their use of data is governed by their own privacy policies. You can control cookies in your browser settings.'],
+    ['h', 'Children'],
+    ['p', '{name} is meant for a general audience and does not knowingly collect personal information from children.'],
+    ['h', 'Changes and contact'],
+    ['p', 'We may update this policy from time to time. Questions? Email us at {email}.']
+  ]},
+  terms: { title: 'Terms of Use', blocks: [
+    ['p', 'Last updated: December 2026. By using {name} you agree to these terms.'],
+    ['h', 'Use of the site'],
+    ['p', 'The games on {name} are provided for personal, non-commercial entertainment. Please do not try to disrupt the site, cheat in ways that harm others, or copy, resell or re-host our games without permission.'],
+    ['h', 'Pro games'],
+    ['p', 'Games marked PRO are planned as a paid feature that is not available yet. Any prices, plans and conditions will be shown clearly before you pay for anything.'],
+    ['h', 'No guarantees'],
+    ['p', 'The site and games are provided \u201cas is\u201d, without promises that they will always be available or error-free. Features and games may change or be removed at any time.'],
+    ['h', 'Intellectual property'],
+    ['p', 'The games, artwork and code on this site belong to their creator unless stated otherwise.'],
+    ['h', 'Contact'],
+    ['p', 'Questions about these terms? Email {email}.']
+  ]},
+  contact: { title: 'Contact', blocks: [
+    ['p', 'Found a bug, have a suggestion, or want to talk about a game? We\u2019d love to hear from you.'],
+    ['p', 'Email: {email}'],
+    ['p', 'We try to reply within a few days.']
+  ]}
+};
+
+const infoModal = $('infoModal');
+let infoFocus = null;
+function fill(t) { return t.replace(/\{name\}/g, SITE.name).replace(/\{email\}/g, SITE.email); }
+function addText(el, text) {                 // text with the email turned into a mailto link (DOM only, no innerHTML)
+  const parts = fill(text).split(SITE.email);
+  parts.forEach((part, i) => {
+    if (i > 0) { const a = h('a', { href: 'mailto:' + SITE.email }, SITE.email); el.append(a); }
+    if (part) el.append(document.createTextNode(part));
+  });
+}
+function setInertPage(v) { document.querySelectorAll('header,main,footer').forEach(n => { n.inert = v; }); }
+function openInfo(key, trigger) {
+  const d = DOCS[key]; if (!d) return;
+  infoFocus = trigger || document.activeElement;
+  $('infoTitle').textContent = d.title;
+  const body = $('infoBody'); body.replaceChildren();
+  for (const [kind, text] of d.blocks) {
+    const el = h(kind === 'h' ? 'h3' : 'p', null);
+    addText(el, text); body.append(el);
+  }
+  body.scrollTop = 0;
+  infoModal.hidden = false;
+  setInertPage(true);
+  $('infoClose').focus();
+}
+function closeInfo() {
+  if (infoModal.hidden) return;
+  infoModal.hidden = true;
+  setInertPage(false);
+  if (infoFocus && infoFocus.focus) { try { infoFocus.focus(); } catch (e) {} }
+}
+document.querySelector('footer').addEventListener('click', e => {
+  const b = e.target.closest('[data-doc]'); if (b) openInfo(b.dataset.doc, b);
+});
+infoModal.addEventListener('click', e => { if (e.target.hasAttribute('data-info-close')) closeInfo(); });
+$('infoClose').addEventListener('click', closeInfo);
+document.addEventListener('keydown', e => {
+  if (infoModal.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeInfo(); }
+  else if (e.key === 'Tab') {                 // keep keyboard focus inside the popup
+    const f = [...infoModal.querySelectorAll('a[href],button')].filter(n => !n.disabled);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+/* =====================================================================
+   6. ROUTER  (#/  and  #/play/<id>)
+   ===================================================================== */
+function route() {
+  const m = location.hash.match(/^#\/play\/([\w-]+)$/);
+  const g = m && state.byId.get(m[1]);
+  if (g && g.access === 'free') {
+    if (!modal.hidden) { modal.hidden = true; }
+    openPlayer(g);
+  } else if (g && g.access === 'pro') {
+    closePlayer();
+    if (modal.hidden) openModal(g, null);
+  } else {
+    closePlayer();
+    if (!modal.hidden && !/^#\/play\//.test(location.hash)) { /* modal opened by click stays until closed */ }
+  }
+}
+addEventListener('hashchange', route);
+
+/* =====================================================================
+   7. BOOT
+   ===================================================================== */
+$('year').textContent = new Date().getFullYear();
+loadGames().then(list => {
+  state.games = list;
+  state.byId = new Map(list.map(g => [g.id, g]));
+  renderChips();
+  renderGrid();
+  route();
+});
+})();
+</script>
+</body>
+</html>
