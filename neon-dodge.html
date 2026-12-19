@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Neon Dodge — Gameverse</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0618;overflow:hidden;touch-action:none;
+    user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f2eeff}
+  canvas{display:block;width:100%;height:100%}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(10,6,24,.78);backdrop-filter:blur(4px);text-align:center;padding:20px;z-index:10}
+  .hidden{display:none!important}
+  h1{margin:0 0 8px;font-size:clamp(34px,9vw,64px);font-weight:900;letter-spacing:3px;color:#00f0ff;
+    text-shadow:0 0 18px rgba(0,240,255,.7)}
+  h1 span{color:#ff2d95;text-shadow:0 0 18px rgba(255,45,149,.7)}
+  p{margin:0 0 18px;color:#a79fc7;max-width:460px;line-height:1.5}
+  .btn{padding:14px 34px;border:0;border-radius:999px;font:800 18px/1 inherit;color:#07031a;cursor:pointer;
+    background:linear-gradient(135deg,#00f0ff,#ff2d95);box-shadow:0 0 24px rgba(0,240,255,.45)}
+  .meta{margin-top:14px;color:#ffd400;font-weight:700}
+  .hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;
+    justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5;font-weight:800}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;text-shadow:0 0 10px rgba(0,0,0,.8)}
+  .stats span b{color:#00f0ff}
+  .ctrls{display:flex;gap:8px;pointer-events:auto}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+    background:rgba(21,13,48,.85);color:#fff;font-size:17px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="stats">
+    <span>SCORE <b id="score">0</b></span>
+    <span>WAVE <b id="wave">1</b></span>
+    <span>BEST <b id="best">0</b></span>
+    <span id="shieldTag" style="color:#00ffa6;display:none">SHIELD</span>
+  </div>
+  <div class="ctrls">
+    <button class="icon-btn" id="btnPause" aria-label="Pause">⏸</button>
+    <button class="icon-btn" id="btnMute" aria-label="Mute">🔊</button>
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+
+<div class="overlay" id="startScreen">
+  <h1>NEON <span>DODGE</span></h1>
+  <p>Drag or tap left/right on mobile, or use A/D / Arrow keys on PC. Grab gold coins and green shields.</p>
+  <button class="btn" id="btnPlay">▶ PLAY</button>
+  <div class="meta">High Score: <span id="startBest">0</span></div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <h1>PAUSED</h1>
+  <button class="btn" id="btnResume">▶ RESUME</button>
+</div>
+
+<div class="overlay hidden" id="overScreen">
+  <h1>GAME <span>OVER</span></h1>
+  <p id="finalStats">Score: 0 · Wave: 1</p>
+  <button class="btn" id="btnRetry">↻ PLAY AGAIN</button>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const mem = {};
+  const storage = {
+    get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return mem[k] ?? d; } },
+    set(k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch {} }
+  };
+
+  let best = parseInt(storage.get('nd_best', '0'), 10) || 0;
+  let muted = storage.get('nd_muted', '0') === '1';
+  let AC = null;
+
+  function beep(freq, dur = 0.09, type = 'triangle', vol = 0.08) {
+    if (muted) return;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+      o.connect(g); g.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime + dur);
+    } catch {}
+  }
+
+  let state = 'menu'; // menu | play | pause | over
+  let score = 0, wave = 1, spawnTimer = 0, shake = 0, invuln = 0;
+  let player = { x: W * 0.5, y: H - 90, r: 18, shield: false };
+  let items = [], particles = [];
+  const keys = { left: false, right: false };
+  let pointerActive = false, pointerX = null;
+
+  function syncUI() {
+    $('score').textContent = Math.floor(score);
+    $('wave').textContent = wave;
+    $('best').textContent = best;
+    $('startBest').textContent = best;
+    $('shieldTag').style.display = player.shield ? 'inline' : 'none';
+    $('btnMute').textContent = muted ? '🔇' : '🔊';
+  }
+  syncUI();
+
+  function burst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 60 + Math.random() * 220;
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.25, color });
+    }
+  }
+
+  function startGame() {
+    score = 0; wave = 1; spawnTimer = 0.4; shake = 0; invuln = 0;
+    items = []; particles = [];
+    player = { x: W * 0.5, y: Math.max(120, H - 95), r: 18, shield: false };
+    state = 'play';
+    $('startScreen').classList.add('hidden');
+    $('pauseScreen').classList.add('hidden');
+    $('overScreen').classList.add('hidden');
+    beep(540, 0.12, 'sine', 0.08);
+    syncUI();
+  }
+
+  function setPause(p) {
+    if (state !== 'play' && state !== 'pause') return;
+    state = p ? 'pause' : 'play';
+    $('pauseScreen').classList.toggle('hidden', !p);
+  }
+
+  function gameOver() {
+    state = 'over';
+    shake = 12;
+    burst(player.x, player.y, '#ff2d95', 28);
+    beep(150, 0.3, 'sawtooth', 0.12);
+    const finalScore = Math.floor(score);
+    if (finalScore > best) { best = finalScore; storage.set('nd_best', best); }
+    $('finalStats').textContent = `Score: ${finalScore} · Wave: ${wave} · Best: ${best}`;
+    $('overScreen').classList.remove('hidden');
+    syncUI();
+  }
+
+  function spawnItem() {
+    const roll = Math.random();
+    const type = roll < 0.12 ? 'shield' : roll < 0.36 ? 'coin' : 'block';
+    const size = type === 'block' ? 24 + Math.random() * 26 : 14;
+    items.push({
+      type,
+      x: 24 + Math.random() * Math.max(40, W - 48),
+      y: -30,
+      size,
+      vy: (190 + wave * 28 + Math.random() * 90) * (type === 'coin' ? 0.85 : 1)
+    });
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    if (e.code === 'KeyP' || e.code === 'Escape') setPause(state === 'play');
+    if (e.code === 'KeyM') { muted = !muted; storage.set('nd_muted', muted ? '1' : '0'); syncUI(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  });
+
+  cv.addEventListener('pointerdown', e => { pointerActive = true; pointerX = e.clientX; });
+  window.addEventListener('pointermove', e => { if (pointerActive) pointerX = e.clientX; });
+  window.addEventListener('pointerup', () => { pointerActive = false; });
+
+  $('btnPlay').onclick = startGame;
+  $('btnRetry').onclick = startGame;
+  $('btnResume').onclick = () => setPause(false);
+  $('btnPause').onclick = () => setPause(state === 'play');
+  $('btnMute').onclick = () => { muted = !muted; storage.set('nd_muted', muted ? '1' : '0'); syncUI(); };
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    if (state === 'play') {
+      score += dt * 18;
+      wave = 1 + Math.floor(score / 250);
+      if (invuln > 0) invuln -= dt;
+
+      const speed = 420;
+      if (keys.left) player.x -= speed * dt;
+      if (keys.right) player.x += speed * dt;
+      if (pointerActive && pointerX !== null) {
+        player.x += (pointerX - player.x) * Math.min(1, dt * 16);
+      }
+      player.x = Math.max(player.r + 8, Math.min(W - player.r - 8, player.x));
+      player.y = Math.max(120, H - 95);
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnItem();
+        spawnTimer = Math.max(0.22, 0.72 - wave * 0.04);
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.vy * dt;
+        const dist = Math.hypot(it.x - player.x, it.y - player.y);
+        if (dist < it.size + player.r * 0.75) {
+          if (it.type === 'coin') {
+            score += 35; burst(it.x, it.y, '#ffd400', 10); beep(880, 0.08, 'sine', 0.07);
+          } else if (it.type === 'shield') {
+            player.shield = true; burst(it.x, it.y, '#00ffa6', 12); beep(660, 0.14, 'triangle', 0.08);
+          } else if (invuln <= 0) {
+            if (player.shield) {
+              player.shield = false; invuln = 1.1; shake = 7;
+              burst(it.x, it.y, '#00ffa6', 18); beep(320, 0.16, 'square', 0.08);
+            } else {
+              gameOver();
+              break;
+            }
+          }
+          items.splice(i, 1);
+          continue;
+        }
+        if (it.y > H + 60) items.splice(i, 1);
+      }
+      syncUI();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      shake *= 0.86;
+    }
+    ctx.fillStyle = '#0a0618';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle neon grid
+    ctx.strokeStyle = 'rgba(0,240,255,0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    for (const it of items) {
+      ctx.save();
+      if (it.type === 'block') {
+        ctx.fillStyle = '#ff2d95';
+        ctx.shadowColor = '#ff2d95'; ctx.shadowBlur = 14;
+        ctx.fillRect(it.x - it.size / 2, it.y - it.size / 2, it.size, it.size);
+      } else if (it.type === 'coin') {
+        ctx.fillStyle = '#ffd400';
+        ctx.shadowColor = '#ffd400'; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(it.x, it.y, it.size * 0.65, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#00ffa6';
+        ctx.shadowColor = '#00ffa6'; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(it.x, it.y, it.size * 0.7, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    if (state !== 'over') {
+      ctx.save();
+      ctx.globalAlpha = invuln > 0 ? 0.55 : 1;
+      ctx.fillStyle = '#00f0ff';
+      ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
+      if (player.shield) {
+        ctx.strokeStyle = '#00ffa6'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 7, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (const p of particles) {
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life * 1.6);
+      ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+    }
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
